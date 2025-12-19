@@ -5,11 +5,13 @@
     /* Start from top to prevent clipping */
     align-items: center;
     min-height: 100vh;
+    min-height: 100svh;
     /* Removed max-height constraint to allow scrolling on small screens if needed, 
        but we'll try to fit it with viewport units */
     width: 100%;
     position: relative;
     padding: 2vh 2vw;
+    padding-bottom: max(2vh, 72px);
     overflow-x: hidden;
     overflow-y: auto;
     /* Allow scrolling if vertical space is too tight */
@@ -74,7 +76,7 @@
 }
 
 .personName {
-    font-family: 'Pacifico', 'Brush Script MT', cursive;
+    font-family: 'Poppins', sans-serif;
     font-size: clamp(1.3rem, 4vw, 2.4rem);
     color: #5D4037;
     /* Dark Chocolate Brown */
@@ -82,16 +84,17 @@
         1px 1px 0px #8D6E63,
         /* Lighter brown shadow */
         0 2px 5px rgba(0, 0, 0, 0.2);
-    font-weight: normal;
-    letter-spacing: 1px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 2px;
 }
 
 .candlesLayer {
     position: absolute;
-    top: -73px;
-    left: -9px;
-    width: 100%;
-    height: 100%;
+    top: -24%;
+    left: -13.2%;
+    width: 122.4%;
+    height: 124%;
     pointer-events: auto;
 }
 
@@ -208,6 +211,7 @@
 @media (max-width: 768px) {
     .scene {
         padding: 1vh 2vw;
+        padding-bottom: max(2vh, 72px);
     }
 
     .cakeContainer {
@@ -220,6 +224,15 @@
 
     .topSection {
         padding-top: 1vh;
+    }
+}
+
+@media (max-width: 480px) {
+    .scene {
+        justify-content: top;
+        padding-top: calc(10vh + env(safe-area-inset-top));
+        padding-bottom: calc(max(2vh, 88px) + env(safe-area-inset-bottom));
+        gap: 2vh;
     }
 }
 

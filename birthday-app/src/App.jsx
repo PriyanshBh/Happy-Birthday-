@@ -127,6 +127,31 @@ function App() {
           volume={volume}
         />
       )}
+
+      <footer className="developer-footer" aria-label="Developer links">
+  <div className="developer-footer-inner">
+    <a
+      className="developer-link"
+      href="https://github.com/PriyanshBh"
+      target="_blank"
+      rel="noreferrer"
+    >
+      GitHub
+    </a>
+
+    <span className="developer-credit">Made with ❤️ by Priyansh</span>
+
+    <a
+      className="developer-link"
+      href="https://www.linkedin.com/in/priyansh-bhardwaj-hmr/"
+      target="_blank"
+      rel="noreferrer"
+    >
+      LinkedIn
+    </a>
+  </div>
+</footer>
+
     </div>
   );
 }

@@ -1,11 +1,11 @@
 import React from 'react';
 import styles from './Candle.module.css';
 
-const Candle = ({ active, index, onClick }) => {
+const Candle = ({ active, index, onClick, startDelaySeconds = 0 }) => {
     return (
         <div
             className={styles.container}
-            style={{ animationDelay: `${index * 0.1}s` }}
+            style={{ animationDelay: `${startDelaySeconds + index * 0.1}s` }}
             onClick={onClick}
         >
             <div className={styles.candle}>

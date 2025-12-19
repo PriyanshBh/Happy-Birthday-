@@ -5,6 +5,7 @@ import styles from './CakeScene.module.css';
 const CANDLE_BASE_TOP = 42; // Keeps candles centered on the cake top
 const NAME_BAND = { upper: 4, lower: -8 }; // Y percentages relative to candle origin to protect the name area
 const CENTER_GAP = { x: 10, y: 6 }; // Buffer around the middle of the cake
+const CANDLE_ANIMATION_START_DELAY_S = 2;
 
 const CakeScene = ({ name, age, isBlowing, candlesExtinguished, onStartListening, micPermission, volume, onCandleClick }) => {
     const [candles, setCandles] = useState([]);
@@ -40,10 +41,11 @@ const CakeScene = ({ name, age, isBlowing, candlesExtinguished, onStartListening
         setCandles(newCandles);
         setCandlesReady(false);
 
-        // Wait for all candles to animate in (0.6s animation + last candle delay)
+        // Wait for all candles to animate in (start delay + 0.6s animation + last candle delay)
         const lastCandleDelay = (newCandles.length - 1) * 0.1 * 1000; // 0.1s per candle
         const animationDuration = 600; // 0.6s
-        const totalDelay = lastCandleDelay + animationDuration + 500; // Extra 500ms buffer
+        const startDelay = CANDLE_ANIMATION_START_DELAY_S * 1000;
+        const totalDelay = startDelay + lastCandleDelay + animationDuration + 500; // Extra 500ms buffer
 
         const timer = setTimeout(() => {
             setCandlesReady(true);
@@ -120,6 +122,7 @@ const CakeScene = ({ name, age, isBlowing, candlesExtinguished, onStartListening
                                 <Candle
                                     index={candle.id}
                                     active={!candlesExtinguished}
+                                    startDelaySeconds={CANDLE_ANIMATION_START_DELAY_S}
                                     onClick={() => onCandleClick && onCandleClick(candle.id)}
                                 />
                             </div>
