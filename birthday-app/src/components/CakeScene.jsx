@@ -79,7 +79,7 @@ const CakeScene = ({ name, age, isBlowing, candlesExtinguished, onStartListening
                                     onClick={onStartListening}
                                     className={styles.blowButton}
                                 >
-                                    🎂 Blow the Candles!
+                                    🎂 Click & Blow the Candles!
                                 </button>
                             </>
                         )}

@@ -12,6 +12,15 @@ export const useBlowDetection = (threshold = 0.6, sustainCount = 8) => {
   const animationFrameRef = useRef(null);
   const blowCounterRef = useRef(0);
   const streamRef = useRef(null);
+  const activeThresholdRef = useRef(threshold);
+  const activeSustainCountRef = useRef(sustainCount);
+
+  const isMobileDevice = () => {
+    const ua = navigator.userAgent || '';
+    const hasMobileUA = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+    const touchSmallScreen = navigator.maxTouchPoints > 1 && window.innerWidth <= 1024;
+    return hasMobileUA || touchSmallScreen;
+  };
 
   const requestPermission = useCallback(async () => {
     try {
@@ -51,6 +60,15 @@ export const useBlowDetection = (threshold = 0.6, sustainCount = 8) => {
       analyserRef.current.fftSize = 512;
       analyserRef.current.smoothingTimeConstant = 0.3;
 
+      if (isMobileDevice()) {
+        activeThresholdRef.current = Math.max(0.35, threshold - 0.14);
+        activeSustainCountRef.current = Math.max(4, Math.round(sustainCount * 0.6));
+      } else {
+        activeThresholdRef.current = threshold;
+        activeSustainCountRef.current = sustainCount;
+      }
+
+      blowCounterRef.current = 0;
       setIsListening(true);
       detectBlow();
     } catch (err) {
@@ -66,6 +84,7 @@ export const useBlowDetection = (threshold = 0.6, sustainCount = 8) => {
     setIsListening(false);
     setIsBlowing(false);
     setVolume(0);
+    blowCounterRef.current = 0;
   }, []);
 
   const detectBlow = () => {
@@ -86,14 +105,14 @@ export const useBlowDetection = (threshold = 0.6, sustainCount = 8) => {
 
     setVolume(normalizedVolume); // Expose for UI
 
-    // Higher threshold for "blowing"
-    if (normalizedVolume > threshold) {
+    // Lower threshold and lower sustain on mobile for easier detection.
+    if (normalizedVolume > activeThresholdRef.current) {
       blowCounterRef.current += 1;
     } else {
       blowCounterRef.current = Math.max(0, blowCounterRef.current - 1);
     }
 
-    if (blowCounterRef.current > sustainCount) {
+    if (blowCounterRef.current > activeSustainCountRef.current) {
       setIsBlowing(true);
       // Do not auto-stop here, let parent decide
     }
