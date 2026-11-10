@@ -1,6 +1,9 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 
-export const useBlowDetection = (threshold = 0.6, sustainCount = 8) => {
+// Frequency averages from laptop microphones are usually well below 0.6.
+// These defaults catch a normal close-range blow while still requiring a
+// short, sustained burst so that ordinary room noise is ignored.
+export const useBlowDetection = (threshold = 0.28, sustainCount = 5) => {
   const [isListening, setIsListening] = useState(false);
   const [isBlowing, setIsBlowing] = useState(false);
   const [micPermission, setMicPermission] = useState('prompt'); // 'prompt', 'granted', 'denied'
@@ -24,7 +27,13 @@ export const useBlowDetection = (threshold = 0.6, sustainCount = 8) => {
 
   const requestPermission = useCallback(async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: true,
+        },
+      });
       streamRef.current = stream;
       setMicPermission('granted');
       return true;
@@ -61,8 +70,8 @@ export const useBlowDetection = (threshold = 0.6, sustainCount = 8) => {
       analyserRef.current.smoothingTimeConstant = 0.3;
 
       if (isMobileDevice()) {
-        activeThresholdRef.current = Math.max(0.35, threshold - 0.14);
-        activeSustainCountRef.current = Math.max(4, Math.round(sustainCount * 0.6));
+        activeThresholdRef.current = Math.max(0.18, threshold - 0.08);
+        activeSustainCountRef.current = Math.max(3, Math.round(sustainCount * 0.6));
       } else {
         activeThresholdRef.current = threshold;
         activeSustainCountRef.current = sustainCount;
